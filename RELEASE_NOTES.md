@@ -2,7 +2,7 @@
 
 Description : La fiche de création et de modification d'un prix concurrent adopte enfin le thème moderne des autres écrans du module. Priseo active désormais Saturne avec lui, refuse avec un message clair un Saturne trop ancien ou absent au lieu d'une erreur fatale, et s'installe mieux hors du dossier `custom/` (racine de modules alternative, lien symbolique).
 
-**Cette version demande Saturne 23.13.0 ou supérieur.**
+**Cette version demande Saturne 23.14.0 ou supérieur.**
 
 ## Nouvelles fonctionnalités et innovations
 
