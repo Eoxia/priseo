@@ -3,7 +3,7 @@
 ## Informations
 
 - Numéro du module : 436350
-- Dernière mise à jour : 09/12/2026
+- Dernière mise à jour : 10/12/2026
 - Éditeur : [Eoxia](https://eoxia.com)
 - Thème : Eldy Menu
 - Licence : GPLv3
@@ -14,7 +14,7 @@
 - Version : 23.1.0
 - PHP : 7.4.33
 - Compatibilité : Dolibarr 23.0.0 - 24.0.0
-- Saturne Framework : 23.13.0
+- Saturne Framework : 23.14.0
 
 ## Liens
 
@@ -22,7 +22,7 @@
 - Demo : [Demo Priseo](https://demodoli.digirisk.com) - ID: demo - Password: demo
 - Documentation : [Wiki Priseo](https://wiki.dolibarr.org/index.php/Module_Priseo)
 - Projet Github : [Projet Priseo](https://github.com/Eoxia/priseo/projects?query=is%3Aopen)
-- Saturne Framework : 23.13.0
+- Saturne Framework : 23.14.0
 - D'autres modules développés par Eoxia disponible sur [Dolistore.com](https://dolistore.com)
 
 ## Fonctionnalités
