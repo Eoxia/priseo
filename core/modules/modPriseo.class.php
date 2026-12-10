@@ -34,6 +34,11 @@ require_once DOL_DOCUMENT_ROOT . '/core/modules/DolibarrModules.class.php';
 class modPriseo extends DolibarrModules
 {
     /**
+     * @var int[] Minimum version of Saturne required by module, same format as need_dolibarr_version: checked by init() and by the Saturne index page
+     */
+    public $need_saturne_version = [23, 14, 0];
+
+    /**
      * Constructor. Define names, constants, directories, boxes, permissions
      *
      * @param DoliDB $db Database handler
@@ -44,8 +49,8 @@ class modPriseo extends DolibarrModules
 
         parent::__construct($db);
 
-        if (file_exists(__DIR__ . '/../../../saturne/lib/saturne_functions.lib.php')) {
-            require_once __DIR__ . '/../../../saturne/lib/saturne_functions.lib.php';
+        if (file_exists(dol_buildpath('/saturne/lib/saturne_functions.lib.php'))) {
+            dol_include_once('/saturne/lib/saturne_functions.lib.php');
             saturne_load_langs(['priseo@priseo']);
         } else {
             $this->error++;
@@ -82,7 +87,7 @@ class modPriseo extends DolibarrModules
         //$this->editor_squarred_logo = ''; // Must be image filename into the priseo/img directory followed with @priseo. Example: 'priseo.png@priseo'
 
         // Possible values for version are: 'development', 'experimental', 'dolibarr', 'dolibarr_deprecated' or a version string like 'x.y.z'
-        $this->version = '23.0.0';
+        $this->version = '23.1.0';
         // Url to the file with your last numberversion of this module
         //$this->url_last_version = 'http://www.example.com/versionmodule.txt';
 
@@ -145,7 +150,7 @@ class modPriseo extends DolibarrModules
         // A condition to hide module
         $this->hidden = getDolGlobalInt('MODULE_PRISEO_DISABLED'); // A condition to disable module
         // List of module class names as string that must be enabled if this module is enabled. Example: array('always1'=>'modModuleToEnable1','always2'=>'modModuleToEnable2', 'FR1'=>'modModuleToEnableFR'...)
-        $this->depends = ['modProduct'];
+        $this->depends = ['modProduct', 'modSaturne'];
         // List of module class names as string to disable if this one is disabled. Example: array('modModuleToDisable1', ...)
         $this->requiredby = [];
         // List of module class names as string this module is in conflict with. Example: array('modModuleToDisable1', ...)
@@ -186,9 +191,9 @@ class modPriseo extends DolibarrModules
         // Array to add new pages in new tabs
         /* BEGIN MODULEBUILDER TABS */
         $this->tabs   = [];
-        $pictoPath    = dol_buildpath('custom/priseo/img/priseo_color.png', 1);
+        $pictoPath    = dol_buildpath('/priseo/img/priseo_color.png', 1);
         $pictoPriseo  = img_picto('', $pictoPath, 'class="imgTabTitle paddingright marginrightonlyshort"', 1, 0, 0, '');
-        $this->tabs[] = ['data'=>'product:+competitorprice:' . $pictoPriseo . ' ' . $langs->transnoentities('CompetitorPrice') . ':priseo@priseo:$user->hasRight(\'priseo\', \'competitorprice\', \'read\'):/custom/priseo/view/competitorprice/competitorprice_list.php?fromid=__ID__&fromtype=product'];
+        $this->tabs[] = ['data'=>'product:+competitorprice:' . $pictoPriseo . ' ' . $langs->transnoentities('CompetitorPrice') . ':priseo@priseo:$user->hasRight(\'priseo\', \'competitorprice\', \'read\'):/priseo/view/competitorprice/competitorprice_list.php?fromid=__ID__&fromtype=product'];
         /* END MODULEBUILDER TABS */
 
         // Dictionaries
@@ -258,7 +263,28 @@ class modPriseo extends DolibarrModules
      */
     public function init($options = ''): int
     {
-        global $conf;
+        global $conf, $langs;
+
+        // Saturne provides the functions used below : refuse the activation rather than a fatal error when it is missing
+        if (!function_exists('saturne_load_langs')) {
+            $this->error = $langs->trans('activateModuleDependNotSatisfied', $this->name, 'modSaturne', $this->name);
+            return -1;
+        }
+
+        // Saturne ships separately: refuse one older than need_saturne_version, it lacks functions this release calls
+        require_once DOL_DOCUMENT_ROOT . '/core/lib/admin.lib.php';
+        dol_include_once('/saturne/core/modules/modSaturne.class.php');
+        $saturneVersion = class_exists('modSaturne') ? (new modSaturne($this->db))->version : '';
+        if (versioncompare(explode('.', $saturneVersion), $this->need_saturne_version) < 0) {
+            $langs->load('admin'); // activateModuleDependNotSatisfied, not loaded when the Saturne index page runs init()
+            $this->error = $langs->trans('activateModuleDependNotSatisfied', $this->name, 'modSaturne >= ' . versiontostring($this->need_saturne_version) . ' (' . ($saturneVersion ?: '-') . ')', $this->name);
+            return -1;
+        }
+
+        // Dolibarr runs init() before activating $this->depends : activate them first
+        if (function_exists('saturne_activate_module_dependencies') && saturne_activate_module_dependencies($this) < 0) {
+            return -1;
+        }
 
         // Create tables of module at module activation
         $result = $this->_load_tables('/priseo/sql/');

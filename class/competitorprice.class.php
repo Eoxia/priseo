@@ -25,7 +25,7 @@
 require_once DOL_DOCUMENT_ROOT . '/product/class/product.class.php';
 
 //Load saturne libraries
-require_once __DIR__ . '/../../saturne/class/saturneobject.class.php';
+dol_include_once('/saturne/class/saturneobject.class.php');
 
 /**
  * Class for CompetitorPrice
@@ -182,6 +182,11 @@ class CompetitorPrice extends SaturneObject
      */
     public ?float $amount_ttc;
 
+    /**
+     * @var string|null VAT rate
+     */
+    public $vat;
+
 	public $url_competitor;
 	public $competitor_date;
 	public $fk_product;
@@ -254,10 +259,10 @@ class CompetitorPrice extends SaturneObject
         }
 
         // Create clone
-        $object->context   = 'createfromclone';
+        $object->context['createfromclone'] = 'createfromclone';
         $competitorPriceID = $object->create($user);
 
-        unset($object->context);
+        unset($object->context['createfromclone']);
 
         // End
         if ($competitorPriceID > 0) {
